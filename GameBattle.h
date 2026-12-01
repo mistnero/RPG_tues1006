@@ -53,7 +53,7 @@ public:
 	//ターンを数える(trueで０にリセット)
 	int TurnCount(bool reset);
 
-	//誰が足早い（１（プレイヤー）～４で返す）
+	//誰が足早い（１（プレイヤー）～４で入力して順番を返す）
 	int GetRankWhoFast(int fastnum);
 };
 
