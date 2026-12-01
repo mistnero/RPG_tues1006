@@ -29,6 +29,7 @@ class GameBattle
 	//最終的なダメージを記録
 	int last_damage;
 
+
 	//ターン数
 	int turn_num;
 
@@ -49,12 +50,26 @@ public:
 
 	//一体分の戦闘関数　１（プレイヤー）～４で指定、攻撃回数、攻撃モードかダメージモードか
 	bool OneBattle(int whoturn,int whotarget,int atk_num,bool atk_or_damageTF);
+	//表示に使用するダメージ保管変数
+	int text_damage;
 
 	//ターンを数える(trueで０にリセット)
 	int TurnCount(bool reset);
+	//総キャラクター数（動けるキャラ）
+	int CharaCount();
 
 	//誰が足早い（１（プレイヤー）～４で入力して順番を返す）
 	int GetRankWhoFast(int fastnum);
+
+	//キャラの名前を出す
+	std::string GetCharaName(int whonum);
+
+	//特殊行動判定 １（プレイヤー）～４で指定、攻撃モードかダメージモードか（常に指定キャラの状態で判定）
+	bool JudgeCriticalAvoid(int whonum, bool atk_or_damageTF);
+
+	//指定キャラクターのHPを返す
+	int GetHP(int whonum);
+
 };
 
 //1.敵のIDをプレイヤーのレベルを参照して範囲を絞る→こっちでレベルをIDにする関数を用意 d

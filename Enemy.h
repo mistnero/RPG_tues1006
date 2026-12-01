@@ -25,4 +25,7 @@ public:
 	int LookSPD();
 	int LookHP();
 	std::string LookName();
+
+	bool KnowCritical();
+	bool KnowAvoid();
 };

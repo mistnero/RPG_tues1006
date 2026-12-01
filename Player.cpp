@@ -14,7 +14,7 @@ Player::Player(const std::string& na, const PlayerData& pd, const PlayerJobData&
 int Player::Attack()
 {
 	int rand = GameRandom::GetI().GetR(1, 100);
-	std::cout << data.name << "の攻撃！" << std::endl;
+//	std::cout << data.name << "の攻撃！" << std::endl;
 	if (rand > 90)
 	{
 		critical = true;
@@ -22,7 +22,7 @@ int Player::Attack()
 
 	if (critical)
 	{
-		std::cout << "クリティカルヒットした！" << std::endl;
+	//	std::cout << "クリティカルヒットした！" << std::endl;
 		const float C = 1.5f;
 		critical = false;
 		return (int)((float)data.atk * C);
@@ -48,9 +48,9 @@ int Player::Damage(int eatk, int espd)
 
 	if (avoid)
 	{
-		std::cout << data.name << "は攻撃を回避した！" << std::endl;
+	//	std::cout << data.name << "は攻撃を回避した！" << std::endl;
 		avoid = false;
-		return data.hp;
+		return 0;
 	}
 
 	int drand = rand = GameRandom::GetI().GetR(10, data.def);
@@ -59,38 +59,38 @@ int Player::Damage(int eatk, int espd)
 		drand = GameRandom::GetI().GetR(10, (int)((float)data.def * 0.8f));
 	}
 	rand = GameRandom::GetI().GetR(1, 3);
-	std::cout << data.name << "に" << (eatk - drand) / rand << "のダメージ！" << std::endl;
+//	std::cout << data.name << "に" << (eatk - drand) / rand << "のダメージ！" << std::endl;
 	data.hp -= (eatk - drand) / rand;
 	if (data.hp <= 0)
 	{
 		data.hp = 0;
 	}
-	return data.hp;
+	return (eatk-drand)/rand;
 }
 
 int Player::Damage2(int eatk) {
 	if (eatk < 0)
 	{
 		std::cout <<  "０ダメージ！" << std::endl;
-		return data.hp;
+		return 0;
 	}
 	if (data.hp - (eatk - data.def) < 0)
 	{
 		std::cout << data.name << "に" << data.hp << "のダメージ！" << std::endl;
 		data.hp = 0;
-		return 0;
+		return data.hp;
 	}
 	if (eatk-data.def > 100)
 	{
 		
 		data.hp -= 100;
 		std::cout << data.name << "に" << 100 << "のダメージ！" << std::endl;
-		return data.hp;
+		return 100;
 	}
 	
 	data.hp -= eatk-data.def;
 	std::cout<<data.name<<"に"<<eatk-data.def<<"のダメージ！"<<std::endl;
-	return data.hp;
+	return eatk-data.def;
 }
 
 int Player::LookSPD()
@@ -108,4 +108,13 @@ std::string Player::LookName()
 int Player::LookLevel()
 {
 	return data.level;
+}
+
+bool Player::KnowCritical()
+{
+	return critical;
+}
+bool Player::KnowAvoid()
+{
+	return avoid;
 }

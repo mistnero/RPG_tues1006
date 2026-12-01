@@ -104,3 +104,12 @@ std::string Enemy::LookName()
 {
 	return data.name;
 }
+
+bool Enemy::KnowCritical()
+{
+	return critical;
+}
+bool Enemy::KnowAvoid()
+{
+	return avoid;
+}

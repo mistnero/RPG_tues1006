@@ -41,3 +41,17 @@ struct PlayerData
 	int gold;
 	int level;
 };
+
+//ï€ë∂ÉfÅ[É^
+struct CharaRecord
+{
+	bool win;
+	std::string name;
+	int now_level;
+	int now_hp;
+	int now_exp;
+	int now_gold;
+	int enemy_num;
+	int ene_id[3];
+	
+};

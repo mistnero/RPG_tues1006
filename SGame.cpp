@@ -17,13 +17,12 @@ void SGame::Update(GameManager* manager)
 	std::unique_ptr<GameBattle> battle = std::make_unique<GameBattle>(name, 1, ene_num);
 	//ターンクラスにキャラクター数を渡す
 	GameTurn::GetI().SetTurnM(ene_num + 1);
-	std::unique_ptr<Enemy> ene = EnemyF::CreateE(id);
-	int bt = 0;
-	bool test_turn = true;
-	int php = pl->LookHP();
-	int nhp = ene->LookHP();
+
+	//今見てる順位
 	int spd_rank;
+	//見たい順位
 	int record_r = 1;
+	
 
 	while (true)
 	{
@@ -39,6 +38,8 @@ void SGame::Update(GameManager* manager)
 				{
 					//そこをターンに設定
 					GameTurn::GetI().SetTurnTrue(c + 1);
+					//ループを抜ける
+					break;
 				}
 				//次の順番
 				record_r++;
@@ -52,72 +53,95 @@ void SGame::Update(GameManager* manager)
 			}
 		}
 
-		if(test_turn)
+		//誰のターンか決まったら誰がターゲットになるかを決める
+		int target = 0;	//いったん０
+		//ここでターンになっているキャラの名前を記録しておく
+		std::string chara_name;
+		std::string tage_name;
+
+		//ターンが敵かプレイヤーか
+		if (GameTurn::GetI().GetTurn() == 1)
 		{
-			if (pl->LookSPD() > ene->LookSPD())
-			{
-				bt = 1;
-				test_turn = false;
-			}
-			else if (ene->LookSPD() > pl->LookSPD())
-			{
-				bt = 2;
-				test_turn = false;
-			}
-			else
-			{
-				bt = GameRandom::GetI().GetR(1, 2);
-				test_turn = false;
-			}
+			//プレイヤーのターンなら敵からランダムに選択
+			target = GameRandom::GetI().GetR(1, ene_num) + 1;
+			//プレイヤー
+			chara_name = name;
+			tage_name = battle->GetCharaName(target);
 		}
-		else {
-			if(bt==1)
-			{
-				bt = 2;
-				test_turn = true;
-			}
-			else
-			{
-				bt = 1;
-				test_turn = true;
-			}
+		else
+		{
+			//敵のターンならプレイヤーを狙う
+			target = 1;
+			//敵
+			chara_name = battle->GetCharaName(GameTurn::GetI().GetTurn());
+			tage_name = name;
 		}
 
-		//p
-		if (bt == 1)
+
+		//戦闘
+		std::cout << chara_name << "のターン" << std::endl;
+		//攻撃、ダメージどっちか
+		bool aod = true;
+		for(int btl=0;btl<2;btl++)
 		{
-			std::cout << pl->LookName() << "のターン" << std::endl;
-			int atk = pl->Attack();
-			while (true)
+			battle->OneBattle(GameTurn::GetI().GetTurn(), target, 1, aod);
+			if (btl == 0)
 			{
-				if (_kbhit())
+				//攻撃時
+
+				std::cout << chara_name << "の攻撃！" << std::endl;
+				//クリティカル判定
+				if (battle->JudgeCriticalAvoid(GameTurn::GetI().GetTurn(), aod))
 				{
-					if (_getch() == '\r')
+					std::cout << "クリティカルヒットした！" << std::endl;
+				}
+				while (true)
+				{
+					if (_kbhit())
 					{
-						break;
+						if (_getch() == '\r')
+						{
+							break;
+						}
+					}
+				}
+
+				//ダメージに切り替え
+				aod = false;
+			}
+			else
+			{
+				//ダメージ時
+				
+				//回避判定
+				if (battle->JudgeCriticalAvoid(GameTurn::GetI().GetTurn(), aod))
+				{
+					std::cout << tage_name << "は攻撃を回避した！" << std::endl;
+				}
+				else
+				{
+					std::cout << tage_name << "に" << battle->text_damage << "のダメージ！" << std::endl;
+					int tn = GameTurn::GetI().GetTurn();
+					if (battle->GetHP(tn) == 0)
+					{
+						std::cout << tage_name << "は倒れた！" << std::endl;
+						//ターンを飛ばすために倒した番号を記録
+						GameTurn::GetI().SetTurnEnd(tn);
+						//プレイヤーが倒れたら
+						if (tn == 1)
+						{
+							//ゲームオーバーにする
+						}
+						
+					}
+					else if (battle->GetHP(tn) == -1)
+					{
+						std::cout << "エラー：HPが正しく取得できていません" << std::endl;
 					}
 				}
 			}
-		//	nhp = ene->Damage(atk, pl->LookSPD());
-			nhp = ene->Damage2(atk);
-		}
-		//n
-		else if (bt == 2)
-		{
-			std::cout << ene->LookName() << "のターン" << std::endl;
-			int atk = ene->Attack();
-			while (true)
-			{
-				if (_kbhit())
-				{
-					if (_getch() == '\r')
-					{
-						break;
-					}
-				}
-			}
-		//	php = pl->Damage(atk, ene->LookSPD());
-			php = pl->Damage2(atk);
+			
+			
 		}
 
 		while(true)
@@ -131,11 +155,18 @@ void SGame::Update(GameManager* manager)
 			}
 		}
 
-		if (pl->LookHP() <= 0)
+		//この地点で動いているキャラクターが1人だけだったらプレイヤーとみなして終了する
+		if (battle->CharaCount() == 1)
 		{
-			std::cout << pl->LookName() << "は力尽きた" << std::endl;
 			break;
 		}
+		//０はありえないので
+		else if (battle->CharaCount() == 0)
+		{
+			std::cout << "エラー：誰もいません" << std::endl;
+			break;
+		}
+		
 	}
 	manager->ChangeCS(manager->GetS(manager->SRESULT));
 }

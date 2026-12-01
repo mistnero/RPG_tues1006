@@ -2,7 +2,7 @@
 
 GameBattle::GameBattle(const std::string& name, int pjID, int en)
 	:ene_n(en), pl(PlayerF::CreateP(name, pjID)), chara_state{ B_NORMAL_DATA,B_NORMAL_DATA,B_NORMAL_DATA,B_NORMAL_DATA },
-	footfast{ 0,0,0,0 }, last_damage(0), turn_num(0)
+	footfast{ 0,0,0,0 }, last_damage(0), turn_num(0),text_damage(0)
 {
 	for (int i = 0; i < ENE_MAX; i++)
 	{
@@ -76,7 +76,7 @@ bool GameBattle::OneBattle(int whoturn, int whotarget, int atk_num, bool atk_or_
 		{
 			//-プレイヤー、-配列で２引く
 			//ダメージ
-			ene[whotarget - 2]->Damage(last_damage, pl->LookSPD());
+			text_damage = ene[whotarget - 2]->Damage(last_damage, pl->LookSPD());
 			//倒れたら状態を変更
 			if (ene[whotarget - 2]->LookHP() <= 0)
 			{
@@ -113,11 +113,13 @@ bool GameBattle::OneBattle(int whoturn, int whotarget, int atk_num, bool atk_or_
 		else
 		{
 			//ダメージ
-			pl->Damage(last_damage, ene[whoturn - 2]->LookSPD());
+			text_damage = pl->Damage(last_damage, ene[whoturn - 2]->LookSPD());
+			
 			//倒れたら状態を変更
 			if (pl->LookHP() <= 0)
 			{
 				chara_state[whotarget - 1] = B_END_DATA;
+				
 			}
 			//ダメージをリセット
 			last_damage = 0;
@@ -148,7 +150,7 @@ bool GameBattle::OneBattle(int whoturn, int whotarget, int atk_num, bool atk_or_
 		else
 		{
 			//ダメージ
-			pl->Damage(last_damage, ene[whoturn - 2]->LookSPD());
+			text_damage = pl->Damage(last_damage, ene[whoturn - 2]->LookSPD());
 			//倒れたら状態を変更
 			if (pl->LookHP() <= 0)
 			{
@@ -183,7 +185,7 @@ bool GameBattle::OneBattle(int whoturn, int whotarget, int atk_num, bool atk_or_
 		else
 		{
 			//ダメージ
-			pl->Damage(last_damage, ene[whoturn - 2]->LookSPD());
+			text_damage = pl->Damage(last_damage, ene[whoturn - 2]->LookSPD());
 			//倒れたら状態を変更
 			if (pl->LookHP() <= 0)
 			{
@@ -210,6 +212,20 @@ int GameBattle::TurnCount(bool reset)
 		turn_num = 0;
 	}
 	return turn_num;
+}
+//総キャラクター数（動けるキャラ）
+int GameBattle::CharaCount()
+{
+	int count = 0;
+	for (int c = 0; c < ene_n + 1; c++)
+	{
+		if (chara_state[c] == B_END_DATA)
+		{
+			continue;
+		}
+		count++;
+	}
+	return count;
 }
 
 //誰が足早い（１（プレイヤー）～４で入力して順番を返す）
@@ -301,4 +317,65 @@ int GameBattle::GetRankWhoFast(int fastnum)
 	
 }
 
-//テスト
+//キャラの名前を出す
+std::string GameBattle::GetCharaName(int whonum)
+{
+	if (whonum == 1)
+	{
+		return pl->LookName();
+	}
+	else if (whonum > 1 && whonum <= ene_n + 1)
+	{
+		return ene[whonum - 2]->LookName();
+	}
+	return "No_Data";
+}
+
+//特殊行動判定 １（プレイヤー）～４で指定、急所モードか回避モードか（常に指定キャラの状態で判定）
+bool GameBattle::JudgeCriticalAvoid(int whonum, bool critical_or_avoidTF)
+{
+	if (whonum<1 || whonum>ene_n + 1)
+	{
+		return false;
+	}
+
+	//critical
+	if(critical_or_avoidTF)
+	{
+		if (whonum == 1)
+		{
+			return pl->KnowCritical();
+		}
+		return ene[whonum - 2]->KnowCritical();
+	}
+	//avoid
+	else
+	{
+		if (whonum == 1)
+		{
+			return pl->KnowAvoid();
+		}
+		return ene[whonum - 2]->KnowAvoid();
+	}
+	return false;
+}
+
+//指定キャラクターのHPを返す
+int GameBattle::GetHP(int whonum)
+{
+	if (whonum<1 || whonum>ene_n + 1)
+	{
+		return -1;
+	}
+
+	if (whonum == 1)
+	{
+		return pl->LookHP();
+	}
+	else
+	{
+		return ene[whonum - 2]->LookHP();
+	}
+
+	return -1;
+}

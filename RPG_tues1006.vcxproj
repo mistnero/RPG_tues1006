@@ -143,6 +143,7 @@
     <ClInclude Include="GameBattle.h" />
     <ClInclude Include="GameManager.h" />
     <ClInclude Include="GameRandom.h" />
+    <ClInclude Include="GameRecord.h" />
     <ClInclude Include="GameTurn.h" />
     <ClInclude Include="Player.h" />
     <ClInclude Include="PlayerF.h" />
