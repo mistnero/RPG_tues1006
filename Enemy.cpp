@@ -47,20 +47,28 @@ int Enemy::Damage(int patk, int pspd)
 		return data.hp;
 	}
 
-	int drand = rand = GameRandom::GetI().GetR(1, data.def);
+	//５～１０
+	int drand = rand = GameRandom::GetI().GetR(5, 10);
+	//防御が高いと最低値2、最大5
 	if (patk <= data.def)
 	{
-		drand = GameRandom::GetI().GetR(1, (int)((float)data.def * 0.8f));
+		drand = GameRandom::GetI().GetR(2, 5);
 	}
-	rand = GameRandom::GetI().GetR(1, 3);
-	std::cout << data.name << "に" << (patk - drand) / rand << "のダメージ！" << std::endl;
+	//削った後のダメージ
+	int da = patk - (int)((float)data.def / (float)drand);
+	//ここでダメージがマイナスになるのを防ぐ
+	if (da < 0)
+	{
+		da = 1;
+	}
+//	std::cout << data.name << "に" << (patk - drand) / rand << "のダメージ！" << std::endl;
 	data.hp -= (patk - drand) / rand;
 	if (data.hp <= 0)
 	{
 		move = false;
 		data.hp = 0;
 	}
-	return data.hp;
+	return da;
 }
 
 int Enemy::Damage2(int patk)
@@ -112,4 +120,17 @@ bool Enemy::KnowCritical()
 bool Enemy::KnowAvoid()
 {
 	return avoid;
+}
+
+int Enemy::LookExpGold(bool exp_or_goldTF)
+{
+	if (exp_or_goldTF)
+	{
+		return data.exp;
+	}
+	else
+	{
+		return data.gold;
+	}
+	return 0;
 }

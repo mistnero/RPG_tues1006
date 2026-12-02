@@ -234,7 +234,7 @@ int GameBattle::GetRankWhoFast(int fastnum)
 	//‡ˆÊ‡
 	int cfast[ENE_MAX + 1];
 
-	if (fastnum > ene_n)
+	if (fastnum > ene_n + 1)
 	{
 		return -1;
 	}
@@ -302,7 +302,7 @@ int GameBattle::GetRankWhoFast(int fastnum)
 		//‡ˆÊ‚ð‹L˜^
 		cfast[lc] = fast_num;
 		//‚»‚Ì”Ô†‚ðˆÈ~‚Ìƒ‹[ƒv‚ÅŽg—p‹ÖŽ~‚É
-		nouse[lc] = true;
+		nouse[fast_num - 1] = true;
 		//‚±‚±‚ÅŽw’è”Ô†‚Æ‡’v‚µ‚½‚ç
 		if (fastnum == cfast[lc])
 		{
@@ -379,3 +379,38 @@ int GameBattle::GetHP(int whonum)
 
 	return -1;
 }
+
+CharaRecord GameBattle::GetResult(bool win)
+{
+	CharaRecord cr;
+	cr.win = win;
+	cr.name = pl->LookName();
+	cr.now_level = pl->LookLevel();
+	cr.now_hp = pl->LookHP();
+	int exp = 0 , gold = 0;
+	for (int e = 0; e < ene_n; e++)
+	{
+		exp += ene[e]->LookExpGold(true);
+		gold += ene[e]->LookExpGold(false);
+		cr.ene_id[e] = ene_id[e];
+	}
+	cr.now_exp = exp;
+	cr.now_gold = gold;
+	cr.enemy_num = ene_n;
+
+	return cr;
+}
+/*
+struct CharaRecord
+{
+	bool win;
+	std::string name;
+	int now_level;
+	int now_hp;
+	int now_exp;
+	int now_gold;
+	int enemy_num;
+	int ene_id[3];
+
+};
+*/

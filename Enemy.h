@@ -25,6 +25,7 @@ public:
 	int LookSPD();
 	int LookHP();
 	std::string LookName();
+	int LookExpGold(bool exp_or_goldTF);
 
 	bool KnowCritical();
 	bool KnowAvoid();

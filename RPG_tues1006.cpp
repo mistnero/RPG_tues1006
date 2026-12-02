@@ -3,16 +3,17 @@
 
 #include <iostream>
 #include <conio.h>
+#include <memory>
 
 
 #include "GameManager.h"
 
 int main()
 {
-    GameManager::GetI();
-    while (GameManager::GetI().run)
+    std::unique_ptr<GameManager> manager = std::make_unique<GameManager>();
+    while (manager->run)
     {
-        GameManager::GetI().Update();
+        manager->Update();
         
     }
 }

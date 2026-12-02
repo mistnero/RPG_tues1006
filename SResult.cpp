@@ -8,6 +8,8 @@ void SResult::Init(GameManager* manager)
 }
 void SResult::Update(GameManager* manager)
 {
+	CharaRecord cr = manager->GetRecord();
+
 	std::cout << "Enter : Go to Title\nq     : Close Game" << std::endl;
 	while (true)
 	{
@@ -16,7 +18,7 @@ void SResult::Update(GameManager* manager)
 			char c = _getch();
 			if (c == 'q')
 			{
-				GameManager::GetI().LoopExit();
+				manager->LoopExit();
 				break;
 			}
 			if (c == '\r')

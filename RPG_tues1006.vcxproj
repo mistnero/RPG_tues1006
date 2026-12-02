@@ -127,6 +127,7 @@
     <ClCompile Include="EnemyF.cpp" />
     <ClCompile Include="GameBattle.cpp" />
     <ClCompile Include="GameManager.cpp" />
+    <ClCompile Include="GameRecord.cpp" />
     <ClCompile Include="GameTurn.cpp" />
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="PlayerF.cpp" />

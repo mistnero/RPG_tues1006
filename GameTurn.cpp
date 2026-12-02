@@ -65,7 +65,7 @@ void GameTurn::SetTurnEnd(int mn)
 bool GameTurn::judgeTurnNext(int mn)
 {
 	//�͈͊O
-	if (mn >= member_num)
+	if (mn < 1 || mn > member_num)
 	{
 		return false;
 	}

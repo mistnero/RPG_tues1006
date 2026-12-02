@@ -13,16 +13,16 @@ class GameManager
 {
 private:
 	std::unique_ptr<GameBase> current_s;
-	std::unique_ptr<GameRecord> record;
-	GameManager();
+//	std::unique_ptr<GameRecord> record;
+	
 public:
 	bool run;
 	
-
-	GameManager(const GameManager&) = delete;
+	GameManager();
+	/*GameManager(const GameManager&) = delete;
 	GameManager& operator=(const GameManager&) = delete;
 
-	static GameManager& GetI();
+	static GameManager& GetI();*/
 	//
 	enum
 	{
@@ -31,11 +31,11 @@ public:
 		SRESULT,
 	};
 	std::unique_ptr<GameBase> GetS(int gs);
-	std::unique_ptr<GameRecord> GetRe();
 	void ChangeCS(std::unique_ptr<GameBase> next);
 	void ChangeCSRecord(std::unique_ptr<GameBase> next,CharaRecord rd);
 	void Init();
 	void Update();
 	void LoopExit();
+	CharaRecord GetRecord();
 
 };

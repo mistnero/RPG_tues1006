@@ -19,12 +19,9 @@ public:
 		static GameRecord instance;
 		return instance;
 	}
-	void InputData(CharaRecord rd)
-	{
-		rdata = rd;
-	}
-	CharaRecord OutputData()
-	{
-		return rdata;
-	}
+	
+	void InputData(CharaRecord rd);
+
+	CharaRecord OutputData();
+	
 };

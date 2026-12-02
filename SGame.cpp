@@ -19,7 +19,7 @@ void SGame::Update(GameManager* manager)
 	GameTurn::GetI().SetTurnM(ene_num + 1);
 
 	//今見てる順位
-	int spd_rank;
+	int spd_rank = 0;
 	//見たい順位
 	int record_r = 1;
 	
@@ -34,24 +34,31 @@ void SGame::Update(GameManager* manager)
 			if (record_r == spd_rank)
 			{
 				//倒されたりなどでターン設定できないときはターンにならない
-				if (GameTurn::GetI().judgeTurnNext(c + 1))
+				if (GameTurn::GetI().judgeTurnNext(c))
 				{
 					//そこをターンに設定
-					GameTurn::GetI().SetTurnTrue(c + 1);
+					GameTurn::GetI().SetTurnTrue(c);
+					//次の順番
+					record_r++;
 					//ループを抜ける
 					break;
 				}
-				//次の順番
-				record_r++;
-				//数字が最後の準まで行ったら
-				if (record_r > ene_num + 1)
-				{
-					//次のラウンド
-					GameTurn::GetI().NextRound();
-					record_r = 1;
-				}
+				
+				
+			}
+			//数字が最後の準まで行ったら
+			if (record_r > ene_num + 1)
+			{
+				//次のラウンド
+				GameTurn::GetI().NextRound();
+				record_r = 1;
 			}
 		}
+		for (int c = 0; c < ene_num + 1; c++)
+		{
+			std::cout << battle->GetRankWhoFast(c+1) << std::endl;
+		}
+		
 
 		//誰のターンか決まったら誰がターゲットになるかを決める
 		int target = 0;	//いったん０
@@ -64,19 +71,16 @@ void SGame::Update(GameManager* manager)
 		{
 			//プレイヤーのターンなら敵からランダムに選択
 			target = GameRandom::GetI().GetR(1, ene_num) + 1;
-			//プレイヤー
-			chara_name = name;
-			tage_name = battle->GetCharaName(target);
+			
 		}
 		else
 		{
 			//敵のターンならプレイヤーを狙う
 			target = 1;
-			//敵
-			chara_name = battle->GetCharaName(GameTurn::GetI().GetTurn());
-			tage_name = name;
+			
 		}
-
+		chara_name = battle->GetCharaName(GameTurn::GetI().GetTurn());
+		tage_name = battle->GetCharaName(target);
 
 		//戦闘
 		std::cout << chara_name << "のターン" << std::endl;
@@ -131,6 +135,7 @@ void SGame::Update(GameManager* manager)
 						if (tn == 1)
 						{
 							//ゲームオーバーにする
+							manager->ChangeCSRecord(manager->GetS(manager->SRESULT), battle->GetResult(false));
 						}
 						
 					}
@@ -168,7 +173,7 @@ void SGame::Update(GameManager* manager)
 		}
 		
 	}
-	manager->ChangeCS(manager->GetS(manager->SRESULT));
+	manager->ChangeCSRecord(manager->GetS(manager->SRESULT), battle->GetResult(true));
 }
 void SGame::Exit(GameManager* manager)
 {
@@ -176,3 +181,18 @@ void SGame::Exit(GameManager* manager)
 	std::cout << "next" << std::endl;
 	std::cout << "----------------------------------------------" << std::endl;
 }
+
+/*
+struct CharaRecord
+{
+	bool win;
+	std::string name;
+	int now_level;
+	int now_hp;
+	int now_exp;
+	int now_gold;
+	int enemy_num;
+	int ene_id[3];
+
+};
+*/

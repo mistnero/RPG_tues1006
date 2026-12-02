@@ -53,19 +53,28 @@ int Player::Damage(int eatk, int espd)
 		return 0;
 	}
 
-	int drand = rand = GameRandom::GetI().GetR(10, data.def);
+	
+	//５～１０
+	int drand = rand = GameRandom::GetI().GetR(5, 10);
+	//防御が高いと最低値2、最大5
 	if (eatk <= data.def)
 	{
-		drand = GameRandom::GetI().GetR(10, (int)((float)data.def * 0.8f));
+		drand = GameRandom::GetI().GetR(2, 5);
 	}
-	rand = GameRandom::GetI().GetR(1, 3);
+	//削った後のダメージ
+	int da = eatk - (int)((float)data.def / (float)drand);
+	//ここでダメージがマイナスになるのを防ぐ
+	if (da < 0)
+	{
+		da = 1;
+	}
 //	std::cout << data.name << "に" << (eatk - drand) / rand << "のダメージ！" << std::endl;
-	data.hp -= (eatk - drand) / rand;
+	data.hp -= da;
 	if (data.hp <= 0)
 	{
 		data.hp = 0;
 	}
-	return (eatk-drand)/rand;
+	return da;
 }
 
 int Player::Damage2(int eatk) {
