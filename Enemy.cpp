@@ -9,18 +9,26 @@ Enemy::Enemy(const EnemyData& sdata)
 int Enemy::Attack()
 {
 	int rand = GameRandom::GetI().GetR(1, 100);
-	std::cout << data.name << "の攻撃！" << std::endl;
+	static bool cri = false;
+	float atk = (float)data.atk;
+//	std::cout << data.name << "の攻撃！" << std::endl;
 	if (rand > 90)
 	{
 		critical = true;
+		cri = true;
 	}
 
-	if (critical)
+	if (cri)
 	{
-		std::cout << "クリティカルヒットした！" << std::endl;
+		if (atk <= 0.0f)
+		{
+			atk = 1.0f;
+		}
+	//	std::cout << "クリティカルヒットした！" << std::endl;
+	//	std::cout << "これ読めてる？" << std::endl;
 		const float C = 1.5f;
-		critical = false;
-		return (int)((float)data.atk * C);
+		cri = false;
+		return (int)(atk * C);
 	}
 	return data.atk;
 }
@@ -28,23 +36,26 @@ int Enemy::Attack()
 int Enemy::Damage(int patk, int pspd)
 {
 	int rand = GameRandom::GetI().GetR(1, 100);
+	static bool avo = false;
 	if (rand > 90)
 	{
 		avoid = true;
+		avo = true;
 	}
 	else if (pspd < data.spd)
 	{
 		if (rand > 75)
 		{
 			avoid = true;
+			avo = true;
 		}
 	}
 
-	if (avoid)
+	if (avo)
 	{
-		std::cout << data.name << "は攻撃を回避した！" << std::endl;
-		avoid = false;
-		return data.hp;
+	//	std::cout << data.name << "は攻撃を回避した！" << std::endl;
+		avo = false;
+		return 0;
 	}
 
 	//５～１０
@@ -57,12 +68,12 @@ int Enemy::Damage(int patk, int pspd)
 	//削った後のダメージ
 	int da = patk - (int)((float)data.def / (float)drand);
 	//ここでダメージがマイナスになるのを防ぐ
-	if (da < 0)
+	if (da <= 0)
 	{
 		da = 1;
 	}
 //	std::cout << data.name << "に" << (patk - drand) / rand << "のダメージ！" << std::endl;
-	data.hp -= (patk - drand) / rand;
+	data.hp -= da;
 	if (data.hp <= 0)
 	{
 		move = false;
@@ -120,6 +131,11 @@ bool Enemy::KnowCritical()
 bool Enemy::KnowAvoid()
 {
 	return avoid;
+}
+void Enemy::ResetCA()
+{
+	critical = false;
+	avoid = false;
 }
 
 int Enemy::LookExpGold(bool exp_or_goldTF)

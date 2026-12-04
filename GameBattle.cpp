@@ -460,6 +460,15 @@ bool GameBattle::JudgeCriticalAvoid(int whonum, bool critical_or_avoidTF)
 	}
 	return false;
 }
+//特殊判定のリセット
+void GameBattle::ResetCriticalAvoid()
+{
+	pl->ResetCA();
+	for (int e = 0; e < ene_n; e++)
+	{
+		ene[e]->ResetCA();
+	}
+}
 
 //指定キャラクターのHPを返す
 int GameBattle::GetHP(int whonum)

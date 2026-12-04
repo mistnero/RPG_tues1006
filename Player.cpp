@@ -14,18 +14,21 @@ Player::Player(const std::string& na, const PlayerData& pd, const PlayerJobData&
 int Player::Attack()
 {
 	int rand = GameRandom::GetI().GetR(1, 100);
+	static bool cri = false;
+	float atk = (float)data.atk;
 //	std::cout << data.name << "の攻撃！" << std::endl;
 	if (rand > 90)
 	{
 		critical = true;
+		cri = true;
 	}
 
-	if (critical)
+	if (cri)
 	{
 	//	std::cout << "クリティカルヒットした！" << std::endl;
 		const float C = 1.5f;
-		critical = false;
-		return (int)((float)data.atk * C);
+		cri = false;
+		return (int)(atk * C);
 	}
 	return data.atk;
 }
@@ -33,23 +36,25 @@ int Player::Attack()
 int Player::Damage(int eatk, int espd)
 {
 	int rand = GameRandom::GetI().GetR(1, 100);
-	
+	static bool avo = false;
 	if (rand > 90)
 	{
 		avoid = true;
+		avo = true;
 	}
 	else if (espd < data.spd)
 	{
 		if (rand > 75)
 		{
 			avoid = true;
+			avo = true;
 		}
 	}
 
-	if (avoid)
+	if (avo)
 	{
 	//	std::cout << data.name << "は攻撃を回避した！" << std::endl;
-		avoid = false;
+		avo = false;
 		return 0;
 	}
 
@@ -64,7 +69,7 @@ int Player::Damage(int eatk, int espd)
 	//削った後のダメージ
 	int da = eatk - (int)((float)data.def / (float)drand);
 	//ここでダメージがマイナスになるのを防ぐ
-	if (da < 0)
+	if (da <= 0)
 	{
 		da = 1;
 	}
@@ -126,4 +131,9 @@ bool Player::KnowCritical()
 bool Player::KnowAvoid()
 {
 	return avoid;
+}
+void Player::ResetCA()
+{
+	critical = false;
+	avoid = false;
 }

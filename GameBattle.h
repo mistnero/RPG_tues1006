@@ -72,6 +72,8 @@ public:
 
 	//特殊行動判定 １（プレイヤー）～４で指定、攻撃モードかダメージモードか（常に指定キャラの状態で判定）
 	bool JudgeCriticalAvoid(int whonum, bool atk_or_damageTF);
+	//特殊判定のリセット
+	void ResetCriticalAvoid();
 
 	//指定キャラクターのHPを返す
 	int GetHP(int whonum);

@@ -29,4 +29,5 @@ public:
 
 	bool KnowCritical();
 	bool KnowAvoid();
+	void ResetCA();
 };

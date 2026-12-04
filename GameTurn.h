@@ -40,7 +40,7 @@ public:
 	void SetTurnEnd(int mn);
 	//次のターンに設定可能か(１～max４)
 	bool judgeTurnNext(int mn);
-	//↑ターン設定判定改良版（１～max４で入力して問題がないなら０、エラーが-1、ターン終了１、倒されてたら２）
+	//↑ターン設定判定改良版（１～max４で入力して問題がないなら０、エラーが-1、ターン終了１、倒されてたら２、ターン中で３）
 	int JudgeTurnNext(int mn);
 
 	//ラウンドリセット

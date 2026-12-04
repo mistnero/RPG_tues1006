@@ -82,6 +82,7 @@ bool GameTurn::judgeTurnNext(int mn)
 	{
 		return false;
 	}
+	
 
 	//現在のターンが指定した数でなければ可能
 	if (turn_state[mn - 1] != TURN_TRUE)
@@ -91,6 +92,33 @@ bool GameTurn::judgeTurnNext(int mn)
 
 	return false;
 }
+//↑ターン設定判定改良版（１～max４で入力して問題がないなら０、エラーが-1、ターン終了１、倒されてたら２、ターン中で３）
+int GameTurn::JudgeTurnNext(int mn)
+{
+	//範囲外
+	if (mn < 1 || mn > member_num)
+	{
+		return -1;
+	}
+	//ターン終了済みか倒れていたらそう返す
+	if (turn_state[mn - 1] == TURN_TRUE_END)
+	{
+		return 1;
+	}
+	if (turn_state[mn - 1] == TURN_FALSE_END)
+	{
+		return 2;
+	}
+
+	//現在のターンが指定した数でなければ可能
+	if (turn_state[mn - 1] != TURN_TRUE)
+	{
+		return 0;
+	}
+	//ターン中なら３
+	return 3;
+}
+
 
 //ラウンドリセット
 void GameTurn::NextRound()

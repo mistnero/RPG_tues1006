@@ -48,15 +48,34 @@ void SGame::Update(GameManager* manager)
 			if (record_r == spd_rank)
 			{
 				//倒されたりなどでターン設定できないときはターンにならない
-				if (GameTurn::GetI().judgeTurnNext(c + 1))
+				if (GameTurn::GetI().JudgeTurnNext(c + 1) == 0)
 				{
-
+					for (int c = 0; c < ene_num + 1; c++)
+					{
+						std::cout
+							<< "No:"
+							<< c + 1
+							<< " state:"
+							<< GameTurn::GetI().JudgeTurnNext(c + 1)
+							<< std::endl;
+					}
+					std::cout << "record_r=" << record_r << std::endl;
 					//そこをターンに設定
 					GameTurn::GetI().SetTurnTrue(c + 1);
 					//次の順番にしておく
 					record_r++;
+					std::cout
+						<< "SET="
+						<< c + 1
+						<< std::endl;
 					//ループを抜ける
 					break;
+				}
+				//倒れたキャラクター
+				else if (GameTurn::GetI().JudgeTurnNext(c + 1) == 2)
+				{
+					//次へ
+					record_r++;
 				}
 
 			}
@@ -81,8 +100,9 @@ void SGame::Update(GameManager* manager)
 		//ターンが敵かプレイヤーか
 		if (GameTurn::GetI().GetTurn() == 1)
 		{
-			//プレイヤーのターンなら敵からランダムに選択
-			target = GameRandom::GetI().GetR(1, ene_num) + 1;
+			//プレイヤーのターンなら敵からランダムに選択(倒した相手は選択しない)
+			/*target = GameRandom::GetI().GetR(1, ene_num) + 1;*/
+			do { target = GameRandom::GetI().GetR(1, ene_num) + 1; } while (GameTurn::GetI().JudgeTurnNext(target) == 2);
 			chara_num = " ";
 			//1体目はなし、２体目以降数字
 			if (target <= 2)
@@ -120,17 +140,17 @@ void SGame::Update(GameManager* manager)
 		bool aod = true;
 		for(int btl=0;btl<2;btl++)
 		{
+			std::cout
+				<< "TURN="
+				<< GameTurn::GetI().GetTurn()
+				<< std::endl;
 			battle->OneBattle(GameTurn::GetI().GetTurn(), target, 1, aod);
 			if (btl == 0)
 			{
 				//攻撃時
 
 				std::cout << chara_name << chara_num << "の攻撃！" << std::endl;
-				//クリティカル判定
-				if (battle->JudgeCriticalAvoid(GameTurn::GetI().GetTurn(), aod))
-				{
-					std::cout << "クリティカルヒットした！" << std::endl;
-				}
+				
 				while (true)
 				{
 					if (_kbhit())
@@ -150,12 +170,18 @@ void SGame::Update(GameManager* manager)
 				//ダメージ時
 				
 				//回避判定
-				if (battle->JudgeCriticalAvoid(GameTurn::GetI().GetTurn(), aod))
+				if (battle->JudgeCriticalAvoid(target, aod))
 				{
 					std::cout << tage_name << tage_num << "は攻撃を回避した！" << std::endl;
 				}
 				else
 				{
+					//ここでクリティカル判定する
+					if (battle->JudgeCriticalAvoid(GameTurn::GetI().GetTurn(), true))
+					{
+						std::cout << "クリティカルヒットした！" << std::endl;
+					}
+
 					std::cout << tage_name << tage_num << "に" << battle->text_damage << "のダメージ！" << std::endl;
 					int tn = GameTurn::GetI().GetTurn();
 					if (battle->GetHP(target) == 0)
@@ -163,6 +189,12 @@ void SGame::Update(GameManager* manager)
 						std::cout << tage_name << tage_num << "は倒れた！" << std::endl;
 						//ターンを飛ばすために倒した番号を記録
 						GameTurn::GetI().SetTurnEnd(target);
+						std::cout
+							<< "target="
+							<< target
+							<< " judge="
+							<< GameTurn::GetI().JudgeTurnNext(target)
+							<< std::endl;
 						//プレイヤーが倒れたら
 						if (target == 1)
 						{
@@ -193,6 +225,9 @@ void SGame::Update(GameManager* manager)
 			}
 		}
 
+		//急所・回避判定リセット
+		battle->ResetCriticalAvoid();
+
 		//この地点で動いているキャラクターが1人だけだったらプレイヤーとみなして終了する
 		if (battle->CharaCount() == 1)
 		{
@@ -204,6 +239,33 @@ void SGame::Update(GameManager* manager)
 		{
 			std::cout << "エラー：誰もいません" << std::endl;
 			break;
+		}
+		
+		//状況の確認
+		for (int cs = 0; cs < ene_num + 1; cs++)
+		{
+			std::cout << battle->GetCharaName(cs + 1) << std::endl;
+			//倒れた
+			if (GameTurn::GetI().JudgeTurnNext(cs + 1) == 2)
+			{
+				std::cout << "討伐" << std::endl;
+			}
+			//倒れてない
+			else
+			{
+				std::cout << "残りHP" << battle->GetHP(cs + 1) << std::endl;
+			}
+		}
+
+		while (true)
+		{
+			if (_kbhit())
+			{
+				if (_getch() == '\r')
+				{
+					break;
+				}
+			}
 		}
 		
 	}
