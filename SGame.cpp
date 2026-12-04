@@ -22,68 +22,100 @@ void SGame::Update(GameManager* manager)
 	int spd_rank = 0;
 	//見たい順位
 	int record_r = 1;
-	
+	//まず順位計算
+	battle->CalcFastRank();
 
 	while (true)
 	{
 		//誰が速いかで順番を決める
+		
+		//数字が最後の準まで行ったら
+		if (record_r > ene_num + 1)
+		{
+			//次のラウンド
+			GameTurn::GetI().NextRound();
+			record_r = 1;
+			//ここでもう一度順位計算
+			battle->CalcFastRank();
+		}
+		
+		//ループを回して
 		for (int c = 0; c < ene_num + 1; c++)
 		{
-			spd_rank = battle->GetRankWhoFast(c + 1);
+			//c+1のときの順位は誰か
+			spd_rank = battle->GetWhoFast(c + 1);
 			//c+1番目のキャラクターの速さ順が今探している順番に一致したら
 			if (record_r == spd_rank)
 			{
 				//倒されたりなどでターン設定できないときはターンにならない
-				if (GameTurn::GetI().judgeTurnNext(c))
+				if (GameTurn::GetI().judgeTurnNext(c + 1))
 				{
+
 					//そこをターンに設定
-					GameTurn::GetI().SetTurnTrue(c);
-					//次の順番
+					GameTurn::GetI().SetTurnTrue(c + 1);
+					//次の順番にしておく
 					record_r++;
 					//ループを抜ける
 					break;
 				}
-				
-				
-			}
-			//数字が最後の準まで行ったら
-			if (record_r > ene_num + 1)
-			{
-				//次のラウンド
-				GameTurn::GetI().NextRound();
-				record_r = 1;
+
 			}
 		}
+		//ループを抜けたら
+		
 		for (int c = 0; c < ene_num + 1; c++)
 		{
-			std::cout << battle->GetRankWhoFast(c+1) << std::endl;
+			std::cout << battle->GetRankWhoFast(c + 1) << std::endl;
+			
 		}
-		
+		std::cout << spd_rank << std::endl;
 
 		//誰のターンか決まったら誰がターゲットになるかを決める
 		int target = 0;	//いったん０
 		//ここでターンになっているキャラの名前を記録しておく
 		std::string chara_name;
+		std::string chara_num;	//キャラ番号（同種の敵用）
 		std::string tage_name;
+		std::string tage_num;	//タゲ版
 
 		//ターンが敵かプレイヤーか
 		if (GameTurn::GetI().GetTurn() == 1)
 		{
 			//プレイヤーのターンなら敵からランダムに選択
 			target = GameRandom::GetI().GetR(1, ene_num) + 1;
+			chara_num = " ";
+			//1体目はなし、２体目以降数字
+			if (target <= 2)
+			{
+				tage_num = " ";
+			}
+			else
+			{
+				tage_num = std::to_string(target - 1);
+			}
 			
 		}
 		else
 		{
 			//敵のターンならプレイヤーを狙う
 			target = 1;
-			
+			//1体目はなし、２体目以降数字
+			if (GameTurn::GetI().GetTurn() == 2)
+			{
+				chara_num = " ";
+			}
+			else
+			{
+				chara_num = std::to_string(GameTurn::GetI().GetTurn() - 1);
+			}
+			tage_num = " ";
 		}
 		chara_name = battle->GetCharaName(GameTurn::GetI().GetTurn());
 		tage_name = battle->GetCharaName(target);
 
 		//戦闘
-		std::cout << chara_name << "のターン" << std::endl;
+		std::cout << chara_name << chara_num << std::flush;
+		std::cout<< "のターン" << std::endl;
 		//攻撃、ダメージどっちか
 		bool aod = true;
 		for(int btl=0;btl<2;btl++)
@@ -93,7 +125,7 @@ void SGame::Update(GameManager* manager)
 			{
 				//攻撃時
 
-				std::cout << chara_name << "の攻撃！" << std::endl;
+				std::cout << chara_name << chara_num << "の攻撃！" << std::endl;
 				//クリティカル判定
 				if (battle->JudgeCriticalAvoid(GameTurn::GetI().GetTurn(), aod))
 				{
@@ -120,26 +152,27 @@ void SGame::Update(GameManager* manager)
 				//回避判定
 				if (battle->JudgeCriticalAvoid(GameTurn::GetI().GetTurn(), aod))
 				{
-					std::cout << tage_name << "は攻撃を回避した！" << std::endl;
+					std::cout << tage_name << tage_num << "は攻撃を回避した！" << std::endl;
 				}
 				else
 				{
-					std::cout << tage_name << "に" << battle->text_damage << "のダメージ！" << std::endl;
+					std::cout << tage_name << tage_num << "に" << battle->text_damage << "のダメージ！" << std::endl;
 					int tn = GameTurn::GetI().GetTurn();
-					if (battle->GetHP(tn) == 0)
+					if (battle->GetHP(target) == 0)
 					{
-						std::cout << tage_name << "は倒れた！" << std::endl;
+						std::cout << tage_name << tage_num << "は倒れた！" << std::endl;
 						//ターンを飛ばすために倒した番号を記録
-						GameTurn::GetI().SetTurnEnd(tn);
+						GameTurn::GetI().SetTurnEnd(target);
 						//プレイヤーが倒れたら
-						if (tn == 1)
+						if (target == 1)
 						{
 							//ゲームオーバーにする
 							manager->ChangeCSRecord(manager->GetS(manager->SRESULT), battle->GetResult(false));
+							return;
 						}
 						
 					}
-					else if (battle->GetHP(tn) == -1)
+					else if (battle->GetHP(target) == -1)
 					{
 						std::cout << "エラー：HPが正しく取得できていません" << std::endl;
 					}
@@ -163,7 +196,8 @@ void SGame::Update(GameManager* manager)
 		//この地点で動いているキャラクターが1人だけだったらプレイヤーとみなして終了する
 		if (battle->CharaCount() == 1)
 		{
-			break;
+			manager->ChangeCSRecord(manager->GetS(manager->SRESULT), battle->GetResult(true));
+			return;
 		}
 		//０はありえないので
 		else if (battle->CharaCount() == 0)
@@ -173,7 +207,7 @@ void SGame::Update(GameManager* manager)
 		}
 		
 	}
-	manager->ChangeCSRecord(manager->GetS(manager->SRESULT), battle->GetResult(true));
+	
 }
 void SGame::Exit(GameManager* manager)
 {

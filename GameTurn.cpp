@@ -38,30 +38,38 @@ void GameTurn::SetTurnM(int num)
 	}
 }
 
-//指定メンバーのターンにする
+//指定メンバーのターンにする(１～max４)
 void GameTurn::SetTurnTrue(int mn)
 {
+	if (mn<1 || mn>member_num)
+	{
+		return;
+	}
 	//ターンになっていたメンバーを探す
 	for (int ma = 0; ma < member_num; ma++)
 	{
 		//前のターンだったら
-		if (turn_state[ma] == TURN_TRUE && ma != mn)
+		if (turn_state[ma] == TURN_TRUE && ma != mn - 1)
 		{
 			//ターン終了にする
 			turn_state[ma] = TURN_TRUE_END;
 		}
 	}
 	//次のターンにする
-	turn_state[mn] = TURN_TRUE;
+	turn_state[mn - 1] = TURN_TRUE;
 }
 
-//指定メンバーが倒されたことを設定
+//指定メンバーが倒されたことを設定(１～max４)
 void GameTurn::SetTurnEnd(int mn)
 {
-	turn_state[mn] = TURN_FALSE_END;
+	if (mn<1 || mn>member_num)
+	{
+		return;
+	}
+	turn_state[mn - 1] = TURN_FALSE_END;
 }
 
-//次のターンに設定可能か
+//次のターンに設定可能か(１～max４)
 bool GameTurn::judgeTurnNext(int mn)
 {
 	//範囲外
@@ -70,13 +78,13 @@ bool GameTurn::judgeTurnNext(int mn)
 		return false;
 	}
 	//ターン終了済みか倒れていたら設定できない
-	if (turn_state[mn] == TURN_TRUE_END || turn_state[mn] == TURN_FALSE_END)
+	if (turn_state[mn - 1] == TURN_TRUE_END || turn_state[mn - 1] == TURN_FALSE_END)
 	{
 		return false;
 	}
 
 	//現在のターンが指定した数でなければ可能
-	if (turn_state[mn] != TURN_TRUE)
+	if (turn_state[mn - 1] != TURN_TRUE)
 	{
 		return true;
 	}
@@ -99,7 +107,7 @@ void GameTurn::NextRound()
 	}
 }
 
-//ターン中のメンバー番号を返す
+//ターン中のメンバー番号を返す（１～max４）
 int GameTurn::GetTurn()
 {
 	//ループ

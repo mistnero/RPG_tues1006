@@ -34,12 +34,15 @@ public:
 
 	//メンバーの数を設定
 	void SetTurnM(int num);
-	//指定メンバーのターンにする
+	//指定メンバーのターンにする(１～max４)
 	void SetTurnTrue(int mn);
-	//指定メンバーが倒されたことを設定
+	//指定メンバーが倒されたことを設定(１～max４)
 	void SetTurnEnd(int mn);
-	//次のターンに設定可能か
+	//次のターンに設定可能か(１～max４)
 	bool judgeTurnNext(int mn);
+	//↑ターン設定判定改良版（１～max４で入力して問題がないなら０、エラーが-1、ターン終了１、倒されてたら２）
+	int JudgeTurnNext(int mn);
+
 	//ラウンドリセット
 	void NextRound();
 	//ターン中のメンバー番号を返す（１～max４）

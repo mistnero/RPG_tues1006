@@ -23,6 +23,8 @@ class GameBattle
 	int chara_state[ENE_MAX + 1];
 	//足の速さ順
 	int footfast[ENE_MAX + 1];
+	//計算前後チェック
+	bool calc_do;
 
 	int EnemyIDLimit(int pl_level);
 
@@ -60,6 +62,10 @@ public:
 
 	//誰が足早い（１（プレイヤー）～４で入力して順番を返す）
 	int GetRankWhoFast(int fastnum);
+	//順位計算
+	void CalcFastRank();
+	//誰が足早い（見たい順位（１～max４）で入力して順番（１（プレイヤー）～max４）を返す）
+	int GetWhoFast(int rank);
 
 	//キャラの名前を出す
 	std::string GetCharaName(int whonum);
