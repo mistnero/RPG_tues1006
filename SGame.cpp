@@ -18,76 +18,116 @@ void SGame::Update(GameManager* manager)
 	//ターンクラスにキャラクター数を渡す
 	GameTurn::GetI().SetTurnM(ene_num + 1);
 
-	//今見てる順位
-	int spd_rank = 0;
+	//今見てる順位のキャラ番号が入る
+	int who_rank = 0; 
 	//見たい順位
 	int record_r = 1;
-	//まず順位計算
-	battle->CalcFastRank();
-
+	//ラウンドの最初
+	bool round_check = true;
+	
+	
 	while (true)
 	{
+		//ターン決定したか
+		bool select_turn = false;
+
 		//誰が速いかで順番を決める
 		
-		//数字が最後の準まで行ったら
-		if (record_r > ene_num + 1)
+		//ラウンドの最初のとき
+		if (round_check)
 		{
 			//次のラウンド
 			GameTurn::GetI().NextRound();
-			record_r = 1;
-			//ここでもう一度順位計算
+			//まず順位計算
 			battle->CalcFastRank();
+			//オフ
+			round_check = false;
 		}
+		
 		
 		//ループを回して
 		for (int c = 0; c < ene_num + 1; c++)
 		{
 			//c+1のときの順位は誰か
-			spd_rank = battle->GetWhoFast(c + 1);
-			//c+1番目のキャラクターの速さ順が今探している順番に一致したら
-			if (record_r == spd_rank)
+			who_rank = battle->GetWhoFast(c + 1);
+			//c+1位のキャラ番号はspd_rank
+			//c+1位のキャラクターが今探している順番に一致したら
+			if (record_r == c + 1)
 			{
 				//倒されたりなどでターン設定できないときはターンにならない
-				if (GameTurn::GetI().JudgeTurnNext(c + 1) == 0)
+				//spd_rank番のキャラクターのターン判定が０のときだけターンになる
+				if (GameTurn::GetI().JudgeTurnNext(who_rank) == 0)
 				{
-					for (int c = 0; c < ene_num + 1; c++)
+					/*for (int c = 0; c < ene_num + 1; c++)
 					{
 						std::cout
 							<< "No:"
 							<< c + 1
 							<< " state:"
-							<< GameTurn::GetI().JudgeTurnNext(c + 1)
+							<< GameTurn::GetI().JudgeTurnNext(who_rank)
 							<< std::endl;
-					}
-					std::cout << "record_r=" << record_r << std::endl;
+					}*/
+				//	std::cout << "record_r=" << record_r << std::endl;
 					//そこをターンに設定
-					GameTurn::GetI().SetTurnTrue(c + 1);
+					GameTurn::GetI().SetTurnTrue(who_rank);
+					//ターン決定した
+					select_turn = true;
 					//次の順番にしておく
 					record_r++;
-					std::cout
+
+					/*std::cout
 						<< "SET="
-						<< c + 1
-						<< std::endl;
+						<< who_rank
+						<< std::endl;*/
+
 					//ループを抜ける
 					break;
 				}
-				//倒れたキャラクター
-				else if (GameTurn::GetI().JudgeTurnNext(c + 1) == 2)
+				//エラー
+				else if (GameTurn::GetI().JudgeTurnNext(c + 1) == -1)
 				{
-					//次へ
-					record_r++;
+					std::cout << "エラー！" << std::endl;
+					return;
+					
 				}
+				
+				//探してる順番がターン中、ターン済み、倒れたキャラクターであるなら１連の流れを１つ飛ばさなければならないので、
 
+				//次へ
+				record_r++;
+				//最後だったら最初に戻るため、その準備をここでする
+
+				//決まらなかった
+				select_turn = false;
+				//このまま抜ける
+				break;
 			}
+			
 		}
 		//ループを抜けたら
+
+		//数字が最後の準まで行ったら
+		if (record_r > ene_num + 1)
+		{
+			//次は１
+			record_r = 1;
+			//次最初から
+			round_check = true;
+		}
+
+		//ターンが決まっていない
+		if (!select_turn)
+		{
+			continue;
+		}
+
 		
-		for (int c = 0; c < ene_num + 1; c++)
+		/*for (int c = 0; c < ene_num + 1; c++)
 		{
 			std::cout << battle->GetRankWhoFast(c + 1) << std::endl;
 			
-		}
-		std::cout << spd_rank << std::endl;
+		}*/
+	//	std::cout << who_rank << std::endl;
 
 		//誰のターンか決まったら誰がターゲットになるかを決める
 		int target = 0;	//いったん０
@@ -140,10 +180,10 @@ void SGame::Update(GameManager* manager)
 		bool aod = true;
 		for(int btl=0;btl<2;btl++)
 		{
-			std::cout
+			/*std::cout
 				<< "TURN="
 				<< GameTurn::GetI().GetTurn()
-				<< std::endl;
+				<< std::endl;*/
 			battle->OneBattle(GameTurn::GetI().GetTurn(), target, 1, aod);
 			if (btl == 0)
 			{
@@ -189,12 +229,13 @@ void SGame::Update(GameManager* manager)
 						std::cout << tage_name << tage_num << "は倒れた！" << std::endl;
 						//ターンを飛ばすために倒した番号を記録
 						GameTurn::GetI().SetTurnEnd(target);
-						std::cout
+						/*std::cout
 							<< "target="
 							<< target
 							<< " judge="
 							<< GameTurn::GetI().JudgeTurnNext(target)
-							<< std::endl;
+							<< std::endl;*/
+
 						//プレイヤーが倒れたら
 						if (target == 1)
 						{
