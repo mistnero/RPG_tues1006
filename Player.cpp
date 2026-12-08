@@ -15,7 +15,8 @@ int Player::Attack()
 {
 	int rand = GameRandom::GetI().GetR(1, 100);
 	static bool cri = false;
-	float atk = (float)data.atk;
+	float bonus = (float)GameRandom::GetI().GetR(0, 20);
+	float atk = (float)data.atk + ((float)data.atk * (bonus / 100.0f));
 //	std::cout << data.name << "‚ÌUŒ‚I" << std::endl;
 	if (rand > 90)
 	{
@@ -30,7 +31,7 @@ int Player::Attack()
 		cri = false;
 		return (int)(atk * C);
 	}
-	return data.atk;
+	return atk;
 }
 
 int Player::Damage(int eatk, int espd)

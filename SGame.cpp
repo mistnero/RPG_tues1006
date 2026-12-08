@@ -42,6 +42,8 @@ void SGame::Update(GameManager* manager)
 			battle->CalcFastRank();
 			//オフ
 			round_check = false;
+			//確認用ターン数をリセット
+			battle->TurnCount(true);
 		}
 		
 		
@@ -174,6 +176,7 @@ void SGame::Update(GameManager* manager)
 		tage_name = battle->GetCharaName(target);
 
 		//戦闘
+		std::cout << std::endl;
 		std::cout << chara_name << chara_num << std::flush;
 		std::cout<< "のターン" << std::endl;
 		//攻撃、ダメージどっちか
@@ -282,21 +285,27 @@ void SGame::Update(GameManager* manager)
 			break;
 		}
 		
-		//状況の確認
-		for (int cs = 0; cs < ene_num + 1; cs++)
+		//ターンの最後
+		if (battle->TurnCount(false) == battle->CharaCount())
 		{
-			std::cout << battle->GetCharaName(cs + 1) << std::endl;
-			//倒れた
-			if (GameTurn::GetI().JudgeTurnNext(cs + 1) == 2)
+			std::cout << std::endl;
+			//状況の確認
+			for (int cs = 0; cs < ene_num + 1; cs++)
 			{
-				std::cout << "討伐" << std::endl;
-			}
-			//倒れてない
-			else
-			{
-				std::cout << "残りHP" << battle->GetHP(cs + 1) << std::endl;
+				std::cout << battle->GetCharaName(cs + 1) << std::endl;
+				//倒れた
+				if (GameTurn::GetI().JudgeTurnNext(cs + 1) == 2)
+				{
+					std::cout << "討伐" << std::endl;
+				}
+				//倒れてない
+				else
+				{
+					std::cout << "残りHP" << battle->GetHP(cs + 1) << std::endl;
+				}
 			}
 		}
+		
 
 		while (true)
 		{

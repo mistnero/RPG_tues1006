@@ -9,8 +9,29 @@ void SResult::Init(GameManager* manager)
 void SResult::Update(GameManager* manager)
 {
 	CharaRecord cr = manager->GetRecord();
-
-	std::cout << "Enter : Go to Title\nq     : Close Game" << std::endl;
+	
+	if (cr.win)
+	{
+		std::cout << "勝利した！" << std::endl;
+	}
+	else
+	{
+		std::cout << "ゲームオーバー！" << std::endl;
+	}
+	std::cout << "エンターキーで次へ" << std::endl;
+	while (true)
+	{
+		if (_kbhit())
+		{
+			char c = _getch();
+			if (c == '\r')
+			{
+				manager->ChangeCS(manager->GetS(manager->STITLE));
+				break;
+			}
+		}
+	}
+	std::cout << "Space : Go to Title\nq     : Close Game" << std::endl;
 	while (true)
 	{
 		if (_kbhit())
@@ -21,7 +42,7 @@ void SResult::Update(GameManager* manager)
 				manager->LoopExit();
 				break;
 			}
-			if (c == '\r')
+			if (c == ' ')
 			{
 				manager->ChangeCS(manager->GetS(manager->STITLE));
 				break;
