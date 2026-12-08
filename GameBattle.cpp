@@ -228,99 +228,100 @@ int GameBattle::CharaCount()
 	return count;
 }
 
-//誰が足早い（１（プレイヤー）～４で入力して順番を返す）
-int GameBattle::GetRankWhoFast(int fastnum)
-{
-	//順位順
-	int cfast[ENE_MAX + 1];
+////誰が足早い（１（プレイヤー）～４で入力して順番を返す）
+//int GameBattle::GetRankWhoFast(int fastnum)
+//{
+//	//順位順
+//	int cfast[ENE_MAX + 1];
+//
+//	if (fastnum > ene_n + 1)
+//	{
+//		return -1;
+//	}
+//	//もう順位が出ていたら比較を禁止する
+//	bool nouse[ENE_MAX + 1] = { false,false,false,false };
+//	//仮最速(プレイヤー)
+//	int fast_num = 1;
+//	int fast_spd = pl->LookSPD();
+//
+//	//順位だしループ
+//	for (int lc = 0; lc < ene_n + 1; lc++)
+//	{
+//		//禁止されてない仮最速候補を探す
+//		for (int ffc = 0; ffc < ene_n + 1; ffc++)
+//		{
+//			if (nouse[ffc])
+//			{
+//				continue;
+//			}
+//			fast_num = ffc + 1;
+//			if (ffc != 0)
+//			{
+//				fast_spd = ene[ffc - 1]->LookSPD();
+//				break;
+//			}
+//			fast_spd = pl->LookSPD();
+//		}
+//
+//		//比較用ループ
+//		for (int c = 0; c < ene_n + 1; c++)
+//		{
+//			//自分と比較しない
+//			if (c + 1 == fast_num)
+//			{
+//				continue;
+//			}
+//			//禁止ナンバーは入らない
+//			if (nouse[c])
+//			{
+//				continue;
+//			}
+//
+//			//一応-1が配列に入らないように
+//			if (c == 0)
+//			{
+//				continue;
+//			}
+//			//速ければ更新
+//			else if (fast_spd < ene[c-1]->LookSPD())
+//			{
+//				fast_num = c + 1;
+//				fast_spd = ene[c - 1]->LookSPD();
+//			}
+//			////同じでランダム判定
+//			//else if (fast_spd == ene[c - 1]->LookSPD())
+//			//{
+//			//	int per = GameRandom::GetI().GetR(1, 100);
+//			//	if (per <= 50)
+//			//	{
+//			//		fast_num = c + 1;
+//			//		fast_spd = ene[c - 1]->LookSPD();
+//			//	}
+//			//}
+//			//同じでも変えない
+//			
+//			
+//		}
+//		//結果が出たら
+//		//順位を記録
+//		cfast[lc] = fast_num;
+//		//その番号を以降のループで使用禁止に
+//		nouse[fast_num - 1] = true;
+//		//ここで指定番号と合致したら
+//		if (fastnum == cfast[lc])
+//		{
+//			//順番を返す
+//			return lc + 1;
+//		}
+//		
+//	}
+//	
+//	//何も出なければ通過エラーとして０
+//	return 0;
+//	
+//	
+//}
 
-	if (fastnum > ene_n + 1)
-	{
-		return -1;
-	}
-	//もう順位が出ていたら比較を禁止する
-	bool nouse[ENE_MAX + 1] = { false,false,false,false };
-	//仮最速(プレイヤー)
-	int fast_num = 1;
-	int fast_spd = pl->LookSPD();
-
-	//順位だしループ
-	for (int lc = 0; lc < ene_n + 1; lc++)
-	{
-		//禁止されてない仮最速候補を探す
-		for (int ffc = 0; ffc < ene_n + 1; ffc++)
-		{
-			if (nouse[ffc])
-			{
-				continue;
-			}
-			fast_num = ffc + 1;
-			if (ffc != 0)
-			{
-				fast_spd = ene[ffc - 1]->LookSPD();
-				break;
-			}
-			fast_spd = pl->LookSPD();
-		}
-
-		//比較用ループ
-		for (int c = 0; c < ene_n + 1; c++)
-		{
-			//自分と比較しない
-			if (c + 1 == fast_num)
-			{
-				continue;
-			}
-			//禁止ナンバーは入らない
-			if (nouse[c])
-			{
-				continue;
-			}
-
-			//一応-1が配列に入らないように
-			if (c == 0)
-			{
-				continue;
-			}
-			//速ければ更新
-			else if (fast_spd < ene[c-1]->LookSPD())
-			{
-				fast_num = c + 1;
-				fast_spd = ene[c - 1]->LookSPD();
-			}
-			////同じでランダム判定
-			//else if (fast_spd == ene[c - 1]->LookSPD())
-			//{
-			//	int per = GameRandom::GetI().GetR(1, 100);
-			//	if (per <= 50)
-			//	{
-			//		fast_num = c + 1;
-			//		fast_spd = ene[c - 1]->LookSPD();
-			//	}
-			//}
-			//同じでも変えない
-			
-			
-		}
-		//結果が出たら
-		//順位を記録
-		cfast[lc] = fast_num;
-		//その番号を以降のループで使用禁止に
-		nouse[fast_num - 1] = true;
-		//ここで指定番号と合致したら
-		if (fastnum == cfast[lc])
-		{
-			//順番を返す
-			return lc + 1;
-		}
-		
-	}
-	
-	//何も出なければ通過エラーとして０
-	return 0;
-	
-	
-}
 //順位計算
 void GameBattle::CalcFastRank()
 {

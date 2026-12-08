@@ -61,7 +61,8 @@ public:
 	int CharaCount();
 
 	//誰が足早い（１（プレイヤー）～４で入力して順番を返す）
-	int GetRankWhoFast(int fastnum);
+	//int GetRankWhoFast(int fastnum);	//使わない
+	
 	//順位計算
 	void CalcFastRank();
 	//誰が足早い（見たい順位（１～max４）で入力して順番（１（プレイヤー）～max４）を返す）
