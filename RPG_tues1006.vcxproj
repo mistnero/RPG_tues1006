@@ -132,6 +132,7 @@
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="PlayerF.cpp" />
     <ClCompile Include="RPG_tues1006.cpp" />
+    <ClCompile Include="SAction.cpp" />
     <ClCompile Include="SGame.cpp" />
     <ClCompile Include="SResult.cpp" />
     <ClCompile Include="STitle.cpp" />
@@ -148,6 +149,7 @@
     <ClInclude Include="GameTurn.h" />
     <ClInclude Include="Player.h" />
     <ClInclude Include="PlayerF.h" />
+    <ClInclude Include="SAction.h" />
     <ClInclude Include="SGame.h" />
     <ClInclude Include="SResult.h" />
     <ClInclude Include="STitle.h" />

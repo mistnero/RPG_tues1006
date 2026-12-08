@@ -5,6 +5,7 @@
 #include "GameBase.h"
 #include "STitle.h"
 #include "SGame.h"
+#include "SAction.h"
 #include "SResult.h"
 
 #include "GameRecord.h"
@@ -28,6 +29,7 @@ public:
 	{
 		STITLE,
 		SGAME,
+		SACTION,
 		SRESULT,
 	};
 	std::unique_ptr<GameBase> GetS(int gs);

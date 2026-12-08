@@ -21,6 +21,9 @@ std::unique_ptr<GameBase> GameManager::GetS(int gs)
 	case SGAME:
 		return std::make_unique<SGame>();
 		break;
+	case SACTION:
+		return std::make_unique<SAction>();
+		break;
 	case SRESULT:
 		return std::make_unique<SResult>();
 		break;
