@@ -44,6 +44,13 @@ void GameManager::ChangeCSRecord(std::unique_ptr<GameBase> next, CharaRecord rd)
 	current_s = std::move(next);
 	current_s->Init(this);
 }
+void GameManager::ChangeCSPL(std::unique_ptr<GameBase> next, PlayerData p, PlayerJobData pj)
+{
+	current_s->Exit(this);
+	GameRecord::GetI().InputPlayerData(p, pj);
+	current_s = std::move(next);
+	current_s->Init(this);
+}
 void GameManager::Init()
 {
 	run = true;
@@ -61,4 +68,12 @@ void GameManager::LoopExit()
 CharaRecord GameManager::GetRecord()
 {
 	return GameRecord::GetI().OutputData();
+}
+PlayerData GameManager::GetPLD()
+{
+	return GameRecord::GetI().OutputPLState();
+}
+PlayerJobData GameManager::GetPLJD()
+{
+	return GameRecord::GetI().OutputPJState();
 }

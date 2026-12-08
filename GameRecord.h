@@ -9,6 +9,9 @@
 class GameRecord
 {
 	CharaRecord rdata;
+	PlayerData pd;
+	PlayerJobData pjd;
+
 	GameRecord(){}
 
 public:
@@ -21,7 +24,11 @@ public:
 	}
 	
 	void InputData(CharaRecord rd);
+	void InputPlayerData(PlayerData p, PlayerJobData pj);
 
 	CharaRecord OutputData();
+	PlayerData OutputPLState();
+	PlayerJobData OutputPJState();
+
 	
 };
