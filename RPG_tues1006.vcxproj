@@ -127,6 +127,7 @@
     <ClCompile Include="EnemyF.cpp" />
     <ClCompile Include="GameBattle.cpp" />
     <ClCompile Include="GameManager.cpp" />
+    <ClCompile Include="GameMap.cpp" />
     <ClCompile Include="GameRecord.cpp" />
     <ClCompile Include="GameTurn.cpp" />
     <ClCompile Include="Player.cpp" />
@@ -144,9 +145,11 @@
     <ClInclude Include="GameBase.h" />
     <ClInclude Include="GameBattle.h" />
     <ClInclude Include="GameManager.h" />
+    <ClInclude Include="GameMap.h" />
     <ClInclude Include="GameRandom.h" />
     <ClInclude Include="GameRecord.h" />
     <ClInclude Include="GameTurn.h" />
+    <ClInclude Include="MapData.h" />
     <ClInclude Include="Player.h" />
     <ClInclude Include="PlayerF.h" />
     <ClInclude Include="SAction.h" />
