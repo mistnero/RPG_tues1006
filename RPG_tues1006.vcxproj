@@ -130,6 +130,7 @@
     <ClCompile Include="GameMap.cpp" />
     <ClCompile Include="GameRecord.cpp" />
     <ClCompile Include="GameTurn.cpp" />
+    <ClCompile Include="MapSpot.cpp" />
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="PlayerF.cpp" />
     <ClCompile Include="RPG_tues1006.cpp" />
@@ -149,6 +150,7 @@
     <ClInclude Include="GameRandom.h" />
     <ClInclude Include="GameRecord.h" />
     <ClInclude Include="GameTurn.h" />
+    <ClInclude Include="MapSpot.h" />
     <ClInclude Include="MapData.h" />
     <ClInclude Include="Player.h" />
     <ClInclude Include="PlayerF.h" />
