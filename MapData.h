@@ -13,7 +13,7 @@ struct MapPoint
 	int way_num;
 	int now_select;
 	int event_state;
-	bool black_box[WAY_MAX];
+	int next_event[WAY_MAX];
 };
 //—ÊY‚µ‚ÄƒtƒƒA‚ğì‚é
 
