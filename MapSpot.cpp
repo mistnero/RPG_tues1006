@@ -2,7 +2,7 @@
 #include "GameRandom.h"
 
 MapSpot::MapSpot(const MapPoint& mpoint)
-	:point(mpoint),event(0)
+	:point(mpoint)
 {
 	//この地点の派生地点の状態を決める
 	for(int bb=0;bb<WAY_MAX;bb++)

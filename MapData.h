@@ -4,7 +4,10 @@
 
 //マップの情報をここで用意
 
-#define WAY_MAX 5
+#define WAY_MAX 3
+#define  POINT_MAX 30
+//分岐する同じ位置の地点数を絞る
+#define SAME_POINT_MAX 5
 
 //そのポイントの分かれ道、アイテムなどの存在
 struct MapPoint
@@ -25,6 +28,10 @@ struct MapFloor
 	int point_make_num;
 	//ポイントが何個あるか
 	int point_num;
+	//同じ地点の数（分岐）
+	int same_point_num;
+	//正解の場所（分岐用）
+	int answer_point_num;
 	int now_point;
 	int event_num;
 	bool goal;

@@ -7,7 +7,6 @@ class MapSpot
 {
 	//マップの１地点データ
 	MapPoint point;
-	int event;
 
 public:
 	//コンストラクタ
