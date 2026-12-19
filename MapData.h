@@ -6,6 +6,7 @@
 
 #define WAY_MAX 3
 #define  POINT_MAX 30
+#define ANSWER_POINT_MAX 10
 //•ªŠò‚·‚é“¯‚¶ˆÊ’u‚Ì’n“_”‚ği‚é
 #define SAME_POINT_MAX 5
 

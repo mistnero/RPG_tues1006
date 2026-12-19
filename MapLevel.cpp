@@ -11,3 +11,7 @@ int MapLevel::CreateSpot(int point_num)
 {
 
 }
+
+/*
+
+*/
